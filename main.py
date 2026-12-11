@@ -44,14 +44,20 @@ def show_todos(todos):
     if not todos:
         print("할 일이 없습니다.")
         return
+    # 번호와 할 일을 짝지어서 표 그리는 함수에 넘김 (번호는 1부터)
+    print_table("할 일 목록", list(enumerate(todos, start=1)))
 
+
+def print_table(title, numbered_todos):
+    """(번호, 할 일) 짝들의 목록을 받아 표로 그려 줍니다.
+    목록 보기와 검색 결과 보기에서 함께 사용합니다."""
     # 표 만들기: 맨 위에 제목을 붙이고, 칸(열) 3개를 만듦
-    table = Table(title="할 일 목록")
+    table = Table(title=title)
     table.add_column("번호", justify="right")  # 숫자는 오른쪽 정렬
     table.add_column("상태", justify="center")  # 상태는 가운데 정렬
     table.add_column("할 일")
 
-    for i, todo in enumerate(todos, start=1):
+    for i, todo in numbered_todos:
         if todo["done"]:
             # [green]...[/green] 사이 글자는 초록색으로 보임
             status = "[green]완료[/green]"
@@ -117,6 +123,29 @@ def delete_todo(todos):
     print(f"'{removed['title']}'을(를) 삭제했습니다.")
 
 
+def search_todos(todos):
+    """검색어가 제목에 들어 있는 할 일만 골라서 보여 줍니다."""
+    keyword = input("검색어: ").strip()
+    if not keyword:
+        print("검색어가 비어 있습니다.")
+        return
+
+    # 검색어가 제목에 들어 있는 할 일만 골라 담음
+    # 번호는 전체 목록에서의 원래 번호를 그대로 유지해서,
+    # 검색 결과를 보고 바로 완료/삭제 번호로 쓸 수 있게 함
+    # lower(): 영어 대소문자를 구분하지 않고 찾기 위해 모두 소문자로 바꿔서 비교
+    found = [
+        (i, todo)
+        for i, todo in enumerate(todos, start=1)
+        if keyword.lower() in todo["title"].lower()
+    ]
+
+    if not found:
+        print(f"'{keyword}'이(가) 들어간 할 일이 없습니다.")
+        return
+    print_table(f"'{escape(keyword)}' 검색 결과", found)
+
+
 def main():
     todos = load_todos()  # 시작할 때 파일에서 할 일 목록을 불러옴
 
@@ -124,7 +153,7 @@ def main():
     while True:
         print()
         print("===== 할 일 관리 =====")
-        print("1. 목록 보기  2. 추가  3. 완료  4. 삭제  5. 종료")
+        print("1. 목록 보기  2. 추가  3. 완료  4. 삭제  5. 종료  6. 검색")
         choice = input("메뉴 선택: ").strip()
 
         if choice == "1":
@@ -138,8 +167,10 @@ def main():
         elif choice == "5":
             print("프로그램을 종료합니다.")
             break  # 반복문을 빠져나감
+        elif choice == "6":
+            search_todos(todos)
         else:
-            print("1~5 중에서 골라 주세요.")
+            print("1~6 중에서 골라 주세요.")
 
 
 # 이 파일을 직접 실행했을 때만 main()을 호출
